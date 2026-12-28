@@ -57,10 +57,14 @@ import com.flexwall.domain.model.ScreenSize
 import com.flexwall.domain.model.Wallpaper
 import com.flexwall.domain.repository.LibraryRepository
 import com.flexwall.domain.repository.SettingsRepository
+import com.flexwall.wallpaper.CoverAvailability
+import com.flexwall.wallpaper.CoverDisplayMonitor
+import com.flexwall.wallpaper.CoverDisplayStatus
 import com.flexwall.wallpaper.WallpaperController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -80,16 +84,21 @@ fun screenFor(profile: ProfileId, cover: ScreenSize?, main: ScreenSize?): Previe
 data class ScreensState(
     val profiles: Map<ProfileId, ScreenProfile> = emptyMap(), val library: List<Wallpaper> = emptyList(),
     val cover: ScreenSize? = null, val main: ScreenSize? = null,
+    val keepCoverOn: Boolean = false,
 )
 
 @HiltViewModel
 class ScreensViewModel @Inject constructor(
-    private val library: LibraryRepository, settings: SettingsRepository, private val controller: WallpaperController,
+    private val library: LibraryRepository, private val settings: SettingsRepository,
+    private val controller: WallpaperController, coverMonitor: CoverDisplayMonitor,
 ) : ViewModel() {
     val state = combine(library.profiles, library.wallpapers, settings.settings) { p, w, s ->
-        ScreensState(p, w, s.observedCover, s.observedMain)
+        ScreensState(p, w, s.observedCover, s.observedMain, s.keepCoverOn)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ScreensState())
 
+    val coverStatus = coverMonitor.status.asStateFlow()
+
+    fun setKeepCoverOn(on: Boolean) = viewModelScope.launch { settings.update { it.copy(keepCoverOn = on) } }
     fun capabilities() = controller.capabilities()
     fun openPicker(context: android.content.Context) = controller.openSystemPicker(context)
     fun save(profile: ScreenProfile) = viewModelScope.launch { library.saveProfile(profile) }
@@ -99,6 +108,7 @@ class ScreensViewModel @Inject constructor(
 @Composable
 fun ScreensScreen(onEdit: (String, ProfileId) -> Unit, viewModel: ScreensViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val coverStatus by viewModel.coverStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var capabilities by remember { mutableStateOf(viewModel.capabilities()) }
     var choosing by remember { mutableStateOf<ProfileId?>(null) }
@@ -124,6 +134,11 @@ fun ScreensScreen(onEdit: (String, ProfileId) -> Unit, viewModel: ScreensViewMod
                 profile, wallpaper, screenFor(id, state.cover, state.main),
                 onChoose = { choosing = id }, onEdit = { wallpaper?.let { onEdit(it.id, id) } }, onSave = { viewModel.save(it) },
             )
+        }
+        if (capabilities.hasHinge || coverStatus.availability in setOf(CoverAvailability.AVAILABLE, CoverAvailability.SHOWING, CoverAvailability.ENDED)) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                CoverWhileOpenCard(state.keepCoverOn, coverStatus, viewModel::setKeepCoverOn)
+            }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Card(Modifier.fillMaxWidth()) {
@@ -172,6 +187,33 @@ fun ScreensScreen(onEdit: (String, ProfileId) -> Unit, viewModel: ScreensViewMod
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CoverWhileOpenCard(on: Boolean, status: CoverDisplayStatus, onChange: (Boolean) -> Unit) = Card(Modifier.fillMaxWidth()) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionTitle("Las dos pantallas a la vez")
+        Toggle("Encender la exterior con el teléfono abierto", on, onChange)
+        Text(
+            when (status.availability) {
+                CoverAvailability.SHOWING -> "Encendida: la pantalla exterior muestra el fondo de Cover."
+                CoverAvailability.AVAILABLE -> if (on) "Encendiendo…" else "Disponible en este teléfono."
+                CoverAvailability.ENDED -> "El sistema la ha apagado. Vuelve a entrar en FLEXWALL, o pliega y abre el teléfono, para reintentarlo."
+                CoverAvailability.UNAVAILABLE -> "Ahora no está disponible. Abre el teléfono del todo y desactiva el ahorro de batería."
+                CoverAvailability.UNSUPPORTED -> "Este teléfono no permite a las apps usar la pantalla exterior mientras está abierto."
+                CoverAvailability.UNKNOWN -> "Comprobando si el teléfono lo permite…"
+            },
+        )
+        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        if (status.lastSessionSeconds != null || status.lastError != null) {
+            val time = status.lastSessionSeconds?.let { "La última vez, el sistema la apagó tras $it s." } ?: "La última vez, el sistema no la encendió."
+            Text(listOfNotNull(time, status.lastError).joinToString(" "), style = MaterialTheme.typography.bodySmall, color = muted)
+        }
+        Text(
+            "Se enciende con FLEXWALL en pantalla. Android puede apagarla al salir de la app, al bloquear o si el teléfono se calienta. Gasta más batería.",
+            style = MaterialTheme.typography.bodySmall, color = muted,
+        )
     }
 }
 

@@ -42,6 +42,7 @@ import com.flexwall.core.designsystem.isDark
 import com.flexwall.domain.ProfileSelector
 import com.flexwall.domain.model.ScreenSize
 import com.flexwall.domain.model.ThemeMode
+import com.flexwall.domain.repository.LibraryRepository
 import com.flexwall.domain.repository.SettingsRepository
 import com.flexwall.feature.explore.DetailScreen
 import com.flexwall.feature.explore.ExploreScreen
@@ -50,6 +51,8 @@ import com.flexwall.feature.home.HomeScreen
 import com.flexwall.feature.library.LibraryScreen
 import com.flexwall.feature.preview.PreviewScreen
 import com.flexwall.feature.settings.SettingsScreen
+import com.flexwall.wallpaper.CoverDisplayMonitor
+import com.flexwall.wallpaper.CoverDisplayPresenter
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -69,6 +72,9 @@ class MainViewModel @Inject constructor(private val settings: SettingsRepository
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var library: LibraryRepository
+    @Inject lateinit var settings: SettingsRepository
+    @Inject lateinit var coverMonitor: CoverDisplayMonitor
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,6 +84,7 @@ class MainActivity : ComponentActivity() {
             val bounds = WindowMetricsCalculator.getOrCreate().computeMaximumWindowMetrics(this).bounds
             viewModel.recordScreen(bounds.width(), bounds.height())
         }
+        CoverDisplayPresenter(this, library, settings, coverMonitor).start()
         setContent {
             val mode by viewModel.theme.collectAsStateWithLifecycle()
             val dark = isDark(mode)

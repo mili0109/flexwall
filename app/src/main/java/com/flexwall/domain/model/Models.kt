@@ -66,6 +66,8 @@ data class AppSettings(
     val maxFps: Int = 0,
     val downloadOnMobileData: Boolean = false,
     val pauseOnPowerSave: Boolean = true,
+    /** Mostrar el fondo de Cover en la pantalla exterior con el teléfono abierto. */
+    val keepCoverOn: Boolean = false,
     val serverUrl: String = "",
     /** Tamaños reales observados; null hasta que esa pantalla se haya usado. */
     val observedCover: ScreenSize? = null,

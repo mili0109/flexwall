@@ -36,6 +36,7 @@ class SettingsRepositoryImpl @Inject constructor(@ApplicationContext context: Co
         val fps = intPreferencesKey("max_fps")
         val mobile = booleanPreferencesKey("download_mobile")
         val powerSave = booleanPreferencesKey("pause_power_save")
+        val keepCover = booleanPreferencesKey("keep_cover_on")
         val server = stringPreferencesKey("server_url")
         val cover = stringPreferencesKey("observed_cover")
         val main = stringPreferencesKey("observed_main")
@@ -52,6 +53,7 @@ class SettingsRepositoryImpl @Inject constructor(@ApplicationContext context: Co
         maxFps = p[Keys.fps] ?: 0,
         downloadOnMobileData = p[Keys.mobile] ?: false,
         pauseOnPowerSave = p[Keys.powerSave] ?: true,
+        keepCoverOn = p[Keys.keepCover] ?: false,
         serverUrl = p[Keys.server] ?: BuildConfig.DEFAULT_API_URL,
         observedCover = parseSize(p[Keys.cover]),
         observedMain = parseSize(p[Keys.main]),
@@ -64,6 +66,7 @@ class SettingsRepositoryImpl @Inject constructor(@ApplicationContext context: Co
             p[Keys.fps] = next.maxFps
             p[Keys.mobile] = next.downloadOnMobileData
             p[Keys.powerSave] = next.pauseOnPowerSave
+            p[Keys.keepCover] = next.keepCoverOn
             p[Keys.server] = next.serverUrl
         }
     }

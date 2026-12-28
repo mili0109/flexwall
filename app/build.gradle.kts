@@ -20,8 +20,8 @@ android {
         minSdk = 29
         // 36 a propósito: con 37, Android 17 bloquea sin permiso adicional los servidores de la red local.
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.8.0"
+        versionCode = 2
+        versionName = "0.9.0"
         // URL pública del backend (no es un secreto). También se puede cambiar en Ajustes.
         val apiUrl = providers.gradleProperty("flexwall.apiUrl").getOrElse("")
         buildConfigField("String", "DEFAULT_API_URL", "\"$apiUrl\"")
