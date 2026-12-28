@@ -1,0 +1,72 @@
+[
+  {
+    "file": "luna-violeta.webp",
+    "thumbnail": "luna-violeta.thumb.jpg",
+    "title": "Luna violeta",
+    "description": "Luna sobre colinas en penumbra.",
+    "category": "Espacio",
+    "mediaType": "IMAGE",
+    "mimeType": "image/webp",
+    "width": 1440,
+    "height": 1800,
+    "durationMs": null,
+    "author": "Proyecto FLEXWALL",
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "reticula-neon.mp4",
+    "thumbnail": "reticula-neon.thumb.jpg",
+    "title": "Retícula neón",
+    "description": "Horizonte retro en movimiento continuo.",
+    "category": "Cyberpunk",
+    "mediaType": "VIDEO",
+    "mimeType": "video/mp4",
+    "width": 1080,
+    "height": 1350,
+    "durationMs": 6000,
+    "author": "Proyecto FLEXWALL",
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "ondas.mp4",
+    "thumbnail": "ondas.thumb.jpg",
+    "title": "Ondas",
+    "description": "Capas de color que se deslizan sin fin.",
+    "category": "Abstractos",
+    "mediaType": "VIDEO",
+    "mimeType": "video/mp4",
+    "width": 1080,
+    "height": 1350,
+    "durationMs": 6000,
+    "author": "Proyecto FLEXWALL",
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "orbitas.gif",
+    "thumbnail": "orbitas.thumb.jpg",
+    "title": "Órbitas",
+    "description": "Cuatro cuerpos girando a su ritmo.",
+    "category": "Minimalistas",
+    "mediaType": "GIF",
+    "mimeType": "image/gif",
+    "width": 600,
+    "height": 600,
+    "durationMs": 4000,
+    "author": "Proyecto FLEXWALL",
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "dunas.webp",
+    "thumbnail": "dunas.thumb.jpg",
+    "title": "Dunas",
+    "description": "Atardecer cálido en el desierto.",
+    "category": "Naturaleza",
+    "mediaType": "IMAGE",
+    "mimeType": "image/webp",
+    "width": 1440,
+    "height": 1800,
+    "durationMs": null,
+    "author": "Proyecto FLEXWALL",
+    "license": "CC0 1.0"
+  }
+]

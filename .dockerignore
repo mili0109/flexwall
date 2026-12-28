@@ -1,0 +1,6 @@
+**
+!backend/**
+!demo-content/**
+backend/node_modules
+backend/data
+backend/.env

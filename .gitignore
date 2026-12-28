@@ -1,0 +1,26 @@
+# Compilación
+build/
+.gradle/
+.gradle-home/
+.build-tools/
+.kotlin/
+local.properties
+*.apk
+*.aab
+# Secretos
+*.jks
+*.keystore
+keystore.properties
+.env
+# IDE / SO
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+.claude/
+# Backend
+node_modules/
+backend/data/
+# Entregas originales (su contenido está en docs/ y design/)
+/FLEXWALL_documentacion_completa.zip
+/Bajo*.png

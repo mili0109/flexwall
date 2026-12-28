@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FLEXWALL · Administración</title>
+  <link rel="icon" href="logo.webp">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main id="login" hidden>
+    <form id="login-form" class="card">
+      <img src="logo.webp" alt="FLEXWALL" width="96" height="96">
+      <h1>Administración</h1>
+      <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="primary">Entrar</button>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header>
+      <img src="logo.webp" alt="" width="40" height="40"><h1>Catálogo FLEXWALL</h1>
+      <button id="manage-categories">Categorías</button><button id="logout">Salir</button>
+      <button id="new" class="primary">Nuevo fondo</button>
+    </header>
+    <form id="filters" role="search">
+      <input type="search" name="q" placeholder="Buscar por título o etiqueta" aria-label="Buscar">
+      <select name="category" aria-label="Categoría"></select>
+    </form>
+    <main id="list" aria-live="polite"></main>
+    <button id="more" hidden>Cargar más</button>
+  </div>
+
+  <dialog id="editor">
+    <form id="editor-form">
+      <h2></h2>
+      <div id="files">
+        <label>Archivo (MP4, WebM, GIF, JPG, PNG o WebP) <input type="file" name="media" accept="video/mp4,video/webm,image/gif,image/jpeg,image/png,image/webp"></label>
+        <label>Miniatura (opcional: se genera sola) <input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp"></label>
+      </div>
+      <label>Título <input name="title" maxlength="120" required></label>
+      <label>Descripción <textarea name="description" maxlength="1000" rows="2"></textarea></label>
+      <label>Categoría <select name="category"></select></label>
+      <label>Etiquetas, separadas por comas <input name="tags"></label>
+      <label>Autor <input name="author" maxlength="120" required></label>
+      <label>Licencia <input name="license" maxlength="120" list="licenses" required></label>
+      <datalist id="licenses"><option>CC0 1.0</option><option>CC BY 4.0</option><option>Obra propia</option></datalist>
+      <label>Enlace a la licencia <input type="url" name="licenseUrl" maxlength="500"></label>
+      <label>Atribución requerida <input name="attribution" maxlength="500"></label>
+      <label class="check"><input type="checkbox" name="published"> Publicado</label>
+      <label class="check"><input type="checkbox" name="featured"> Destacado en Inicio</label>
+      <p class="hint">Publica solo contenido propio o con una licencia que permita distribuirlo.</p>
+      <p class="error" role="alert"></p>
+      <footer><button type="button" value="cancel">Cancelar</button><button class="primary">Guardar</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="categories">
+    <h2>Categorías</h2>
+    <ul></ul>
+    <form><input name="name" maxlength="60" placeholder="Nueva categoría" aria-label="Nueva categoría" required><button class="primary">Añadir</button></form>
+    <p class="error" role="alert"></p>
+    <footer><button type="button" value="cancel">Cerrar</button></footer>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
